@@ -18,6 +18,8 @@ It serves clean, Markdown-flavoured plain text for LLMs, following the spirit of
 
 Only `/llms.txt` is part of the llmstxt.org spec; the full-content endpoints are an extension.
 
+Running a shop? The optional second file adds your WooCommerce products to `/llms.txt` and `/llms-full.txt`, see [WooCommerce (optional)](#woocommerce-optional).
+
 ## Requirements
 
 - WordPress with pretty permalinks enabled
@@ -36,6 +38,33 @@ Only `/llms.txt` is part of the llmstxt.org spec; the full-content endpoints are
 
 No dependencies, no build step.
 
+## WooCommerce (optional)
+
+For a blog without a shop, `llms-txt.php` is all you need. With WooCommerce, add the second file:
+
+1. Copy `llms-txt-woocommerce.php` next to `llms-txt.php`, e.g. `inc/llms-txt-woocommerce.php`.
+2. Require it as well:
+   ```php
+   require get_template_directory() . '/inc/llms-txt.php';
+   require get_template_directory() . '/inc/llms-txt-woocommerce.php';
+   ```
+3. Replace the `yourtheme_` and `YOURTHEME_` prefixes in this file, too.
+
+It adds a section with your products between the pages and the posts, named like your shop page:
+
+- `/llms.txt` lists all products, one line each:
+  ```
+  ## Shop
+
+  - [Beanie](https://example.com/shop/beanie/) — CHF 18.00: A warm beanie made of wool. [Tags: Winter]
+  - [Hoodie](https://example.com/shop/hoodie/) — CHF 42.00 – CHF 45.00, sold out: A hoodie in three colours. [Tags: Winter]
+  ```
+- `/llms-full.txt` has the newest products with their full description, limited by `YOURTHEME_LLMS_FULL_POST_LIMIT` like the posts.
+
+Cart, checkout and my account are excluded from all endpoints. Products that are hidden from the catalog, password-protected or marked with `_noindex` are left out, and so are sold-out products if WooCommerce is set to hide them.
+
+If WooCommerce is not active, the file does nothing. You can leave it in the theme when you deactivate the plugin.
+
 ## Excluding content
 
 Posts and pages with the `_noindex` post meta set to `'1'` are excluded from all endpoints. Other SEO plugins can hook into the `llms_txt_post_excluded` filter:
@@ -48,9 +77,21 @@ add_filter( 'llms_txt_post_excluded', function( $excluded, $post_id ) {
 
 Password-protected posts/pages, drafts and private content are excluded automatically.
 
+## Adding your own sections
+
+The action `llms_txt_sections` runs between the pages and the posts of `/llms.txt` and `/llms-full.txt`. The WooCommerce file uses it, and so can you, e.g. for a custom post type:
+
+```php
+add_action( 'llms_txt_sections', function( $full ) {
+    echo "## Events\n\n";
+    // One line per entry in llms.txt, the full content if $full is true.
+    echo "\n";
+} );
+```
+
 ## Configuration
 
-- `YOURTHEME_LLMS_FULL_POST_LIMIT` (default `20`) — number of posts included in `/llms-full.txt`.
+- `YOURTHEME_LLMS_FULL_POST_LIMIT` (default `20`) — number of posts included in `/llms-full.txt`, also the limit for the WooCommerce products.
 
 ## How content is cleaned
 

@@ -9,6 +9,10 @@
  * - /llms-full.txt                     — 20 most recent posts with full content
  * - /llms-full-category-{slug}.txt     — all posts of a category, full content
  * - /llms-full-tag-{slug}.txt          — all posts of a tag, full content
+ *
+ * Further sections can be added via the action llms_txt_sections. It runs
+ * between the pages and the posts of llms.txt and llms-full.txt; the optional
+ * llms-txt-woocommerce.php uses it for the products of a shop.
  */
 
 define( 'YOURTHEME_LLMS_FULL_POST_LIMIT', 20 );
@@ -294,6 +298,9 @@ function yourtheme_llms_output( $full = false, $taxonomy = '', $term = '' ) {
             }
         }
 
+        /** This action is documented below, in the part for llms.txt. */
+        do_action( 'llms_txt_sections', true );
+
         $excluded_posts = yourtheme_llms_get_excluded_ids( 'post' );
         $post_args = array(
             'post_type'      => 'post',
@@ -348,6 +355,15 @@ function yourtheme_llms_output( $full = false, $taxonomy = '', $term = '' ) {
         }
         echo "\n";
     }
+
+    /**
+     * Prints further sections between the pages and the posts.
+     *
+     * A section starts with its heading ("## …") and ends with a blank line.
+     *
+     * @param bool $full True for llms-full.txt, false for llms.txt.
+     */
+    do_action( 'llms_txt_sections', false );
 
     $excluded_posts = yourtheme_llms_get_excluded_ids( 'post' );
     $post_args = array(

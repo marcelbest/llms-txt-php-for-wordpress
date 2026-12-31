@@ -3,6 +3,13 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-31
+
+### Added
+
+- Optional file `llms-txt-woocommerce.php` for shops with WooCommerce. It adds a section with the products to `/llms.txt` (all products, one line each: name, price, short description and tags) and to `/llms-full.txt` (the newest products with full description, limited by `YOURTHEME_LLMS_FULL_POST_LIMIT`). Cart, checkout and my account are excluded from all endpoints. Without WooCommerce the file does nothing.
+- Action `llms_txt_sections` in `llms-txt.php`, between the pages and the posts of `/llms.txt` and `/llms-full.txt`, for additional sections. Without a callback the output is unchanged; no permalink flush needed.
+
 ## [1.0.2] - 2026-11-25
 
 ### Fixed
